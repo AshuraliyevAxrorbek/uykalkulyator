@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#0D3B5E"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>UySale — Kalkulyator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --brand:#1AA7EC;
+  --brand-d:#0E86C4;
+  --brand-l:#E6F6FD;
+  --accent:#0D3B5E;
+  --green:#16A34A;
+  --green-l:#DCFCE7;
+  --red:#DC2626;
+  --red-l:#FEE2E2;
+  --bg:#F0F4F9;
+  --card:#FFFFFF;
+  --border:#DDE5EE;
+  --text:#0F1B2D;
+  --sub:#5A6A7E;
+  --r:14px;
+  --sh:none;
+  --sh2:none;
+}
+
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  overscroll-behavior:none;
+}
+
+/* ── HEADER ── */
+.hdr{
+  position:sticky;top:0;z-index:200;
+  height:56px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(180%) blur(16px);
+  -webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 16px;
+  gap:12px;
+}
+.hdr-logo{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:20px;font-weight:700;
+  color:var(--brand);
+  letter-spacing:-.5px;
+  text-decoration:none;
+  display:flex;align-items:center;gap:6px;
+}
+.hdr-logo b{color:var(--accent)}
+.hdr-pill{
+  margin-left:auto;
+  background:var(--brand-l);color:var(--brand-d);
+  font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:20px;
+  letter-spacing:.3px;
+}
+
+/* ── PAGE WRAP ── */
+.page{
+  max-width:960px;
+  margin:0 auto;
+  padding:16px 12px 80px;
+  width:100%;
+}
+@media(min-width:600px){.page{padding:24px 20px 80px}}
+@media(min-width:960px){.page{padding:32px 24px 80px}}
+
+/* ── HERO TITLE ── */
+.ptitle{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(18px,5vw,28px);
+  font-weight:700;color:var(--accent);
+  margin-bottom:4px;
+}
+.psub{font-size:13px;color:var(--sub);margin-bottom:20px}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;
+  background:#E4ECF4;
+  border-radius:12px;
+  padding:3px;gap:3px;
+  margin-bottom:20px;
+}
+.tab-btn{
+  flex:1;min-width:0;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:9px 4px;
+  border:none;border-radius:10px;
+  background:transparent;
+  font-size:12px;font-weight:600;
+  color:var(--sub);
+  cursor:pointer;
+  transition:all .22s cubic-bezier(.4,0,.2,1);
+  font-family:'Inter',sans-serif;
+  white-space:nowrap;
+}
+.tab-btn svg{flex-shrink:0;width:15px;height:15px}
+.tab-btn.on{
+  background:#fff;
+  color:var(--brand);
+  box-shadow:0 1px 6px rgba(0,0,0,.10);
+}
+@media(max-width:380px){
+  .tab-btn{font-size:11px;gap:4px}
+  .tab-btn svg{width:14px;height:14px}
+}
+
+/* ── MAIN GRID ── */
+.main-grid{
+  display:grid;
+  grid-template-columns:1fr 320px;
+  gap:16px;
+  align-items:start;
+}
+@media(max-width:860px){
+  .main-grid{
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+  }
+  .main-grid > div{
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+  }
+  .main-grid > div:last-child{
+    order:-1;
+  }
+  .res-card{
+    position:static !important;
+    width:100% !important;
+    box-sizing:border-box !important;
+  }
+}
+
+/* ── CARD ── */
+.card{
+  background:var(--card);
+  border-radius:var(--r);
+  padding:20px;
+  box-shadow:none;
+  border:1px solid var(--border);
+}
+@media(min-width:600px){.card{padding:24px}}
+
+/* ── FIELD ── */
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.flabel{
+  display:flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:700;
+  color:var(--sub);
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  margin-bottom:8px;
+}
+.flabel svg{width:14px;height:14px;color:var(--brand)}
+
+/* ── INPUT ── */
+.inp-wrap{position:relative}
+.inp-unit{
+  position:absolute;right:14px;top:50%;
+  transform:translateY(-50%);
+  font-size:13px;font-weight:600;
+  color:var(--sub);
+  pointer-events:none;
+  white-space:nowrap;
+}
+input[type=number],input[type=text]{
+  width:100%;
+  background:#F5F8FC;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:14px 54px 14px 14px;
+  font-size:17px;font-weight:700;
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  outline:none;
+  transition:border-color .18s,background .18s;
+  -webkit-appearance:none;
+  appearance:none;
+  -moz-appearance:textfield;
+}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]:focus,input[type=text]:focus{
+  border-color:var(--brand);
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(26,167,236,.12);
+}
+
+/* ── CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{
+  padding:6px 14px;
+  border-radius:20px;
+  border:1.5px solid var(--border);
+  background:#fff;
+  font-size:12.5px;font-weight:700;
+  color:var(--sub);
+  cursor:pointer;
+  transition:all .18s;
+  font-family:'Inter',sans-serif;
+}
+.chip.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d)}
+
+/* ── SLIDER BLOCK ── */
+.sliders-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-top:4px;
+}
+@media(max-width:500px){.sliders-row{grid-template-columns:1fr}}
+
+.sfield{}
+.sfield .flabel{margin-bottom:6px}
+.sval-box{
+  font-size:19px;font-weight:800;
+  color:var(--text);
+  background:#F5F8FC;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:11px 14px;
+  margin-bottom:10px;
+  transition:all .15s;
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:6px;
+  background:linear-gradient(to right,var(--brand) var(--pct,50%),var(--border) var(--pct,50%));
+  border-radius:3px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:24px;height:24px;
+  border-radius:50%;
+  background:#fff;
+  border:2.5px solid var(--brand);
+  box-shadow:0 2px 8px rgba(26,167,236,.3);
+  cursor:pointer;
+  transition:transform .12s;
+}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;
+  background:#fff;border:2.5px solid var(--brand);cursor:pointer;
+}
+.shints{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.shint{
+  padding:4px 10px;border-radius:8px;
+  font-size:12px;font-weight:700;
+  color:var(--sub);background:#F0F4F9;
+  cursor:pointer;border:none;
+  font-family:'Inter',sans-serif;
+  transition:all .15s;
+}
+.shint:hover,.shint:active{background:var(--brand-l);color:var(--brand-d)}
+
+/* ── RESULT CARD (sidebar) ── */
+.res-card{
+  background:linear-gradient(145deg,#0D3B5E 0%,#1562A0 100%);
+  border-radius:var(--r);
+  padding:24px 20px;
+  color:#fff;
+  box-shadow:var(--sh2);
+  position:sticky;
+  top:72px;
+}
+@media(max-width:760px){
+  .res-card{position:static;order:-1}
+}
+.res-lbl{
+  font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.8px;
+  opacity:.65;margin-bottom:5px;
+}
+.res-big{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(26px,7vw,36px);
+  font-weight:700;line-height:1.1;
+  margin-bottom:2px;
+}
+.res-curr{font-size:14px;opacity:.7;font-weight:500}
+.res-sep{height:1px;background:rgba(255,255,255,.15);margin:18px 0}
+.res-row{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:10px;font-size:12px;gap:6px;
+}
+.res-key{opacity:.7;flex:1;min-width:0;word-break:keep-all}
+.res-val{font-weight:700;text-align:right;flex-shrink:0;max-width:55%;word-break:break-all;font-size:12px}
+.res-val.g{color:#86EFAC}
+.res-val.r{color:#FCA5A5}
+
+/* progress bar */
+.pbar-wrap{margin:16px 0 8px}
+.pbar-labels{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-bottom:5px}
+.pbar-bg{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.pbar-fill{height:100%;border-radius:4px;background:#60D4F5;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.pbar-legend{display:flex;gap:16px;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;opacity:.75}
+.ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* ── BUTTONS ── */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:15px;border-radius:12px;border:none;
+  font-size:15px;font-weight:700;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn svg{flex-shrink:0;width:18px;height:18px}
+.btn-primary{background:var(--brand);color:#fff;margin-top:14px}
+.btn-primary:hover{background:var(--brand-d)}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{
+  background:rgba(255,255,255,.12);
+  border:1.5px solid rgba(255,255,255,.22);
+  color:#fff;margin-top:10px;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.2)}
+.btn-ghost:active{transform:scale(.98)}
+
+/* ── SUMMARY BOXES ── */
+.sum-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin:16px 0;
+  width:100%;
+}
+.sbox{
+  background:var(--card);
+  border-radius:12px;
+  padding:16px 14px 18px;
+  box-shadow:none;
+  min-width:0;
+}
+.sbox.hi{background:var(--brand);border-color:var(--brand)}
+.sbox-lbl{
+  font-size:10px;font-weight:700;color:var(--sub);
+  text-transform:uppercase;letter-spacing:.5px;
+  margin-bottom:8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sbox.hi .sbox-lbl{color:rgba(255,255,255,.75)}
+.sbox-val{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(13px,3.5vw,17px);
+  font-weight:800;color:var(--accent);
+  line-height:1.3;
+  word-break:break-all;
+}
+.sbox.hi .sbox-val{color:#fff}
+
+/* ── TABLE SECTION ── */
+.tbl-sec{margin-top:20px}
+.tbl-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;margin-bottom:14px;
+}
+.tbl-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:17px;font-weight:700;color:var(--accent);
+  display:flex;align-items:center;gap:7px;
+}
+.tbl-title svg{width:18px;height:18px;color:var(--brand)}
+.btn-xl{
+  display:flex;align-items:center;gap:7px;
+  padding:10px 16px;
+  background:var(--green);color:#fff;
+  border:none;border-radius:10px;
+  font-size:13px;font-weight:700;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:all .18s;
+}
+.btn-xl svg{width:15px;height:15px}
+.btn-xl:hover{background:#15803D}
+.btn-xl:active{transform:scale(.97)}
+
+.tbl-wrap{
+  overflow:auto;
+  max-height:460px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  box-shadow:none;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  width:100%;
+}
+table{border-collapse:collapse;font-size:12px;width:max-content;min-width:100%}
+thead{background:var(--accent)}
+thead th{
+  padding:11px 12px;text-align:left;
+  color:#fff;font-weight:700;font-size:12px;
+  letter-spacing:.2px;white-space:nowrap;
+  position:sticky;top:0;z-index:2;
+  background:var(--accent);
+}
+tbody tr{border-bottom:1px solid #EEF2F7;transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--brand-l)}
+tbody tr:nth-child(even){background:#F8FBFE}
+tbody tr:nth-child(even):hover{background:var(--brand-l)}
+td{padding:10px 12px;white-space:nowrap;font-size:12px}
+td.num{color:var(--sub);font-weight:700}
+td.bold{font-weight:700;color:var(--accent)}
+td.red{color:var(--red);font-weight:600}
+td.muted{color:var(--sub)}
+.ybadge{
+  display:inline-block;
+  background:var(--brand-l);color:var(--brand-d);
+  font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:6px;
+  margin-left:5px;vertical-align:middle;
+}
+
+/* ── SEPARATOR ── */
+.sep{height:1px;background:var(--border);margin:24px 0}
+
+/* ── RATE HIDE TRANSITION ── */
+.sfield{transition:opacity .2s}
+.sfield.hidden{opacity:0;pointer-events:none;height:0;overflow:hidden;margin:0}
+
+/* ── FOOTER ── */
+footer{
+  text-align:center;font-size:12px;color:var(--sub);
+  padding:20px 16px;
+  border-top:1px solid var(--border);
+  background:var(--card);
+}
+footer a{color:var(--brand);text-decoration:none;font-weight:600}
+
+/* ── ANIMATION ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card,.res-card{animation:fadeUp .35s ease both}
+
+/* ── PRINT ── */
+@media print{.btn,.btn-xl,.hdr,footer{display:none!important}}
+
+/* ── SAFE AREA (iPhone X+) ── */
+@supports(padding:max(0px)){
+  .hdr{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .page{
+    padding-left:max(12px,env(safe-area-inset-left));
+    padding-right:max(12px,env(safe-area-inset-right));
+    padding-bottom:max(100px,calc(80px + env(safe-area-inset-bottom)));
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- SVG ICONS SPRITE -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+  </symbol>
+  <symbol id="ic-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+  </symbol>
+  <symbol id="ic-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+  </symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="2" width="16" height="20" rx="1"/><line x1="9" y1="22" x2="9" y2="12"/><line x1="15" y1="22" x2="15" y2="12"/><rect x="9" y="12" width="6" height="10"/><line x1="8" y1="6" x2="8" y2="6.01"/><line x1="12" y1="6" x2="12" y2="6.01"/><line x1="16" y1="6" x2="16" y2="6.01"/>
+  </symbol>
+  <symbol id="ic-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+  </symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+  </symbol>
+  <symbol id="ic-percent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+  </symbol>
+  <symbol id="ic-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol>
+  <symbol id="ic-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/>
+  </symbol>
+  <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+  </symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+  </symbol>
+</svg>
+
+<!-- HEADER -->
+<header class="hdr">
+  <a class="hdr-logo" href="#">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--brand)" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z" opacity=".15"/>
+      <path d="M3 9.5L12 3l9 6.5" stroke="var(--brand)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="9" y="13" width="6" height="8" rx="1" fill="var(--brand)" opacity=".8"/>
+    </svg>
+    Uy<b>Sale</b>
+  </a>
+  <span class="hdr-pill">Kalkulyator</span>
+</header>
+
+<!-- PAGE -->
+<main class="page">
+  <h1 class="ptitle">Kredit Kalkulyatori</h1>
+  <p class="psub">Ipoteka, bo'lib to'lash va to'lov rejasini hisoblang</p>
+
+  <!-- TABS -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn on" onclick="switchTab('ipoteka',this)" role="tab">
+      <svg><use href="#ic-home"/></svg>Ipoteka
+    </button>
+    <button class="tab-btn" onclick="switchTab('bolib',this)" role="tab">
+      <svg><use href="#ic-calendar"/></svg>Bo'lib
+    </button>
+    <button class="tab-btn" onclick="switchTab('tolov',this)" role="tab">
+      <svg><use href="#ic-card"/></svg>To'lov
+    </button>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT -->
+    <div>
+      <div class="card">
+
+        <!-- Narx -->
+        <div class="field">
+          <div class="flabel">
+            <svg><use href="#ic-building"/></svg>
+            Ko'chmas mulk narxi
+          </div>
+          <div class="inp-wrap">
+            <input type="number" id="price" value="600000000" min="0" step="1000000" inputmode="numeric" oninput="calculate()"/>
+            <span class="inp-unit">so'm</span>
+          </div>
+        </div>
+
+        <!-- Dastlabki to'lov -->
+        <div class="field">
+          <div class="flabel">
+            <svg><use href="#ic-money"/></svg>
+            Dastlabki to'lov
+          </div>
+          <div class="inp-wrap">
+            <input type="number" id="down" value="60000000" min="0" step="1000000" inputmode="numeric" oninput="onDownInput()"/>
+            <span class="inp-unit">so'm</span>
+          </div>
+          <div class="chips" id="downChips">
+            <div class="chip on" onclick="setDown(10,this)">10%</div>
+            <div class="chip" onclick="setDown(20,this)">20%</div>
+            <div class="chip" onclick="setDown(30,this)">30%</div>
+            <div class="chip" onclick="setDown(40,this)">40%</div>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="sliders-row">
+
+          <!-- Muddat -->
+          <div class="sfield" id="termWrap">
+            <div class="flabel">
+              <svg><use href="#ic-clock"/></svg>
+              Muddat (yil)
+            </div>
+            <div class="sval-box" id="termDisplay">5</div>
+            <input type="range" id="termSlider" min="1" max="30" value="5" oninput="onTerm()"/>
+            <div class="shints">
+              <button class="shint" onclick="setTerm(5)">5</button>
+              <button class="shint" onclick="setTerm(7)">7</button>
+              <button class="shint" onclick="setTerm(10)">10</button>
+              <button class="shint" onclick="setTerm(20)">20</button>
+            </div>
+          </div>
+
+          <!-- Foiz -->
+          <div class="sfield" id="rateWrap">
+            <div class="flabel">
+              <svg><use href="#ic-percent"/></svg>
+              Foiz (%)
+            </div>
+            <div class="sval-box" id="rateDisplay">17.5</div>
+            <input type="range" id="rateSlider" min="0" max="40" step="0.5" value="17.5" oninput="onRate()"/>
+            <div class="shints">
+              <button class="shint" onclick="setRate(0)">0</button>
+              <button class="shint" onclick="setRate(17.5)">17.5</button>
+              <button class="shint" onclick="setRate(24)">24</button>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /card -->
+
+      <!-- SUMMARY BOXES -->
+      <div class="sum-grid">
+        <div class="sbox hi">
+          <div class="sbox-lbl">Oylik to'lov</div>
+          <div class="sbox-val" id="sumMonthly">—</div>
+        </div>
+        <div class="sbox">
+          <div class="sbox-lbl">Kredit miqdori</div>
+          <div class="sbox-val" id="sumPrincipal">—</div>
+        </div>
+        <div class="sbox">
+          <div class="sbox-lbl">Foiz summa</div>
+          <div class="sbox-val" id="sumInterest">—</div>
+        </div>
+        <div class="sbox">
+          <div class="sbox-lbl">Umumiy summa</div>
+          <div class="sbox-val" id="sumTotal">—</div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="tbl-sec">
+        <div class="tbl-hdr">
+          <div class="tbl-title">
+            <svg><use href="#ic-table"/></svg>
+            To'lov jadvali
+          </div>
+          <button class="btn-xl" onclick="downloadExcel()">
+            <svg><use href="#ic-dl"/></svg>
+            Excel
+          </button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="scheduleTable">
+            <thead id="tableHead">
+              <tr>
+                <th>№</th>
+                <th>Sana</th>
+                <th>Oylik to'lov</th>
+                <th>Asosiy qarz</th>
+                <th>Foiz</th>
+                <th>Qoldiq</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /left -->
+
+    <!-- RIGHT: RESULT -->
+    <div>
+      <div class="res-card">
+        <div class="res-lbl">Oylik to'lov</div>
+        <div class="res-big" id="resMonthly">—</div>
+        <div class="res-curr">so'm / oyiga</div>
+
+        <div class="res-sep"></div>
+
+        <div class="res-row">
+          <span class="res-key">Ko'chmas mulk narxi</span>
+          <span class="res-val" id="resPrice">—</span>
+        </div>
+        <div class="res-row">
+          <span class="res-key">Dastlabki to'lov</span>
+          <span class="res-val" id="resDown">—</span>
+        </div>
+        <div class="res-row">
+          <span class="res-key">Kredit miqdori</span>
+          <span class="res-val" id="resPrincipal">—</span>
+        </div>
+        <div class="res-sep"></div>
+        <div class="res-row">
+          <span class="res-key">Foiz summa</span>
+          <span class="res-val r" id="resInterest">—</span>
+        </div>
+        <div class="res-row">
+          <span class="res-key">Umumiy summa</span>
+          <span class="res-val g" id="resTotal">—</span>
+        </div>
+        <div class="res-row">
+          <span class="res-key">Muddat</span>
+          <span class="res-val" id="resTerm">—</span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="pbar-wrap">
+          <div class="pbar-labels">
+            <span>Asosiy qarz</span>
+            <span id="pbarPct">100%</span>
+          </div>
+          <div class="pbar-bg"><div class="pbar-fill" id="pbarFill" style="width:100%"></div></div>
+          <div class="pbar-legend">
+            <div class="legend-item"><div class="ldot" style="background:#60D4F5"></div><span>Asosiy</span></div>
+            <div class="legend-item"><div class="ldot" style="background:rgba(255,255,255,.3)"></div><span>Foiz</span></div>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" onclick="downloadExcel()">
+          <svg><use href="#ic-dl"/></svg>
+          Excel yuklab olish
+        </button>
+        <button class="btn btn-primary" onclick="applyNow()">
+          <svg><use href="#ic-send"/></svg>
+          Ariza qoldirish
+        </button>
+      </div>
+    </div><!-- /right -->
+
+  </div><!-- /main-grid -->
+</main>
+
+<footer>
+  &copy; 2026 <a href="#">UySale.uz</a> &mdash; Ko'chmas mulk platformasi
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let schedule = [];
+let curTab = 'ipoteka';
+
+// ── FORMAT ──
+function fmt(n){
+  return Math.round(n).toLocaleString('ru-RU');
+}
+
+// ── SLIDER FILL ──
+function updateSliderFill(slider){
+  const min=parseFloat(slider.min)||0;
+  const max=parseFloat(slider.max)||1;
+  const val=parseFloat(slider.value)||0;
+  const pct=((val-min)/(max-min))*100;
+  slider.style.setProperty('--pct',pct+'%');
+}
+
+// ── TABS ──
+function switchTab(tab,btn){
+  curTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const rw=$('rateWrap');
+  if(tab==='bolib'){
+    rw.classList.add('hidden');
+    $('rateSlider').value=0;
+    $('rateDisplay').textContent='0';
+    updateSliderFill($('rateSlider'));
+  } else {
+    rw.classList.remove('hidden');
+    if(tab==='ipoteka' && parseFloat($('rateSlider').value)===0){
+      $('rateSlider').value=17.5;
+      $('rateDisplay').textContent='17.5';
+      updateSliderFill($('rateSlider'));
+    }
+  }
+  calculate();
+}
+
+// ── DOWN PAYMENT ──
+function setDown(pct,chip){
+  document.querySelectorAll('#downChips .chip').forEach(c=>c.classList.remove('on'));
+  chip.classList.add('on');
+  const price=parseFloat($('price').value)||0;
+  $('down').value=Math.round(price*pct/100);
+  calculate();
+}
+function onDownInput(){
+  const price=parseFloat($('price').value)||0;
+  const down=parseFloat($('down').value)||0;
+  const pct=price>0?Math.round(down/price*100):0;
+  document.querySelectorAll('#downChips .chip').forEach(c=>{
+    c.classList.toggle('on',parseInt(c.textContent)===pct);
+  });
+  calculate();
+}
+
+// ── SLIDERS ──
+function onTerm(){
+  const s=$('termSlider');
+  $('termDisplay').textContent=s.value;
+  updateSliderFill(s);
+  calculate();
+}
+function onRate(){
+  const s=$('rateSlider');
+  const v=parseFloat(s.value);
+  $('rateDisplay').textContent=Number.isInteger(v)?v:v.toFixed(1);
+  updateSliderFill(s);
+  calculate();
+}
+function setTerm(v){$('termSlider').value=v;onTerm()}
+function setRate(v){$('rateSlider').value=v;onRate()}
+
+// ── CORE CALC ──
+function calculate(){
+  const price    = parseFloat($('price').value)||0;
+  const down     = parseFloat($('down').value)||0;
+  const principal= Math.max(0,price-down);
+  const years    = parseInt($('termSlider').value)||1;
+  const annRate  = parseFloat($('rateSlider').value)||0;
+  const months   = years*12;
+  const r        = annRate/100/12;
+
+  let monthly,totalPay,totalInt;
+  if(r===0){
+    monthly   = principal/months;
+    totalInt  = 0;
+    totalPay  = principal;
+  } else {
+    monthly   = principal*(r*Math.pow(1+r,months))/(Math.pow(1+r,months)-1);
+    totalPay  = monthly*months;
+    totalInt  = totalPay-principal;
+  }
+
+  // update UI
+  $('resMonthly').textContent  = fmt(monthly);
+  $('resPrice').textContent    = fmt(price)+' so\'m';
+  $('resDown').textContent     = fmt(down)+' so\'m';
+  $('resPrincipal').textContent= fmt(principal)+' so\'m';
+  $('resInterest').textContent = fmt(totalInt)+' so\'m';
+  $('resTotal').textContent    = fmt(totalPay)+' so\'m';
+  $('resTerm').textContent     = years+' yil ('+months+' oy)';
+
+  $('sumMonthly').textContent  = fmt(monthly)+' so\'m';
+  $('sumPrincipal').textContent= fmt(principal)+' so\'m';
+  $('sumInterest').textContent = fmt(totalInt)+' so\'m';
+  $('sumTotal').textContent    = fmt(totalPay)+' so\'m';
+
+  // progress bar
+  const pp = totalPay>0?Math.round(principal/totalPay*100):100;
+  $('pbarFill').style.width = pp+'%';
+  $('pbarPct').textContent  = pp+'%';
+
+  // build schedule
+  schedule=[];
+  let rem=principal;
+  const start=new Date();
+  start.setDate(1);
+  start.setMonth(start.getMonth()+1);
+
+  for(let i=1;i<=months;i++){
+    const intPay = rem*r;
+    const prinPay= r===0?monthly:monthly-intPay;
+    rem=Math.max(0,rem-prinPay);
+    const d=new Date(start.getFullYear(),start.getMonth()+(i-1),1);
+    const ds=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
+    schedule.push({n:i,date:ds,monthly,principal:prinPay,interest:intPay,remaining:rem,year:d.getFullYear()});
+  }
+  updateTableHead();
+  renderTable();
+}
+
+function updateTableHead(){
+  $('tableHead').innerHTML=`<tr>
+    <th>№</th><th>Sana</th><th>Oylik to'lov</th>
+    <th>Asosiy qarz</th><th>Foiz</th><th>Qoldiq</th>
+  </tr>`;
+}
+
+window.addEventListener('resize',()=>{updateTableHead();renderTable()});
+
+// ── TABLE ──
+function renderTable(){
+  const tb=$('scheduleBody');
+  tb.innerHTML='';
+  let py=null;
+  schedule.forEach(row=>{
+    const tr=document.createElement('tr');
+    const yb=row.year!==py?`<span class="ybadge">${row.year}</span>`:'';
+    py=row.year;
+    tr.innerHTML=`
+      <td class="num">${row.n}${yb}</td>
+      <td>${row.date}</td>
+      <td class="bold">${fmt(row.monthly)} so'm</td>
+      <td>${fmt(row.principal)} so'm</td>
+      <td class="red">${fmt(row.interest)} so'm</td>
+      <td class="muted">${fmt(row.remaining)} so'm</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+// ── EXCEL ──
+function downloadExcel(){
+  if(!schedule.length)return;
+  const price    = parseFloat($('price').value)||0;
+  const down     = parseFloat($('down').value)||0;
+  const principal= price-down;
+  const years    = $('termSlider').value;
+  const rate     = $('rateSlider').value;
+  const monthly  = schedule[0]?.monthly||0;
+  const totalInt = schedule.reduce((s,r)=>s+r.interest,0);
+  const totalPay = schedule.reduce((s,r)=>s+r.monthly,0);
+
+  const wb=XLSX.utils.book_new();
+
+  // Sheet 1
+  const info=[
+    ['UySale — Kredit Kalkulyatori'],[''],
+    ['Ko\'chmas mulk narxi',price],
+    ['Dastlabki to\'lov',down],
+    ['Kredit miqdori',principal],
+    ['Kredit muddati (yil)',parseInt(years)],
+    ['Foiz stavkasi (%)',parseFloat(rate)],
+    ['Oylik to\'lov',Math.round(monthly)],
+    ['Foiz summa',Math.round(totalInt)],
+    ['Umumiy summa',Math.round(totalPay)],
+    [''],['Hisobot sanasi',new Date().toLocaleDateString('uz-UZ')]
+  ];
+  const ws1=XLSX.utils.aoa_to_sheet(info);
+  ws1['!cols']=[{wch:28},{wch:22}];
+  XLSX.utils.book_append_sheet(wb,ws1,'Ma\'lumot');
+
+  // Sheet 2
+  const h2=['№','Sana','Oylik to\'lov','Asosiy qarz','Foiz summasi','Qoldiq'];
+  const r2=schedule.map(r=>[r.n,r.date,Math.round(r.monthly),Math.round(r.principal),Math.round(r.interest),Math.round(r.remaining)]);
+  const ws2=XLSX.utils.aoa_to_sheet([h2,...r2]);
+  ws2['!cols']=[{wch:6},{wch:12},{wch:20},{wch:20},{wch:18},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws2,'To\'lov jadvali');
+
+  // Sheet 3 — yearly
+  const ym={};
+  schedule.forEach(r=>{
+    if(!ym[r.year])ym[r.year]={p:0,i:0,m:0,c:0};
+    ym[r.year].p+=r.principal;
+    ym[r.year].i+=r.interest;
+    ym[r.year].m+=r.monthly;
+    ym[r.year].c++;
+  });
+  const h3=['Yil','Oylar','Asosiy qarz','Foiz','Jami'];
+  const r3=Object.entries(ym).map(([y,d])=>[parseInt(y),d.c,Math.round(d.p),Math.round(d.i),Math.round(d.m)]);
+  const ws3=XLSX.utils.aoa_to_sheet([h3,...r3]);
+  ws3['!cols']=[{wch:8},{wch:8},{wch:20},{wch:16},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Yillik xulosa');
+
+  XLSX.writeFile(wb,'UySale_Kredit_Jadvali.xlsx');
+}
+
+function applyNow(){
+  alert('Ariza qoldirish sahifasiga yo\'naltirilmoqda...\n(Bu demo versiya)');
+}
+
+// ── INIT ──
+updateSliderFill($('termSlider'));
+updateSliderFill($('rateSlider'));
+calculate();
+</script>
+</body>
+</html>
